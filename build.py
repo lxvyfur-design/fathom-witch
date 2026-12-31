@@ -1,35 +1,36 @@
 """Builds docs/ (the installable, offline version) from index.html. Run: python3 build.py"""
-import hashlib, json, pathlib, re
+import hashlib, json, pathlib
 D = pathlib.Path(__file__).parent / 'docs'
 s = (D.parent / 'index.html').read_text()
 def r(a, b):
     global s
     assert s.count(a) == 1, (a, s.count(a)); s = s.replace(a, b)
-fonts = [('Alegreya Sans', 'alegreya-sans', w) for w in (400, 500, 700, 800)] + [('Grenze Gotisch', 'grenze-gotisch', w) for w in (600, 800)]
-face = ''.join(f'@font-face{{font-family:"{n}";font-weight:{w};font-display:swap;src:url({f}-latin-{w}-normal.woff2) format("woff2")}}\n' for n, f, w in fonts)
-s, n = re.subn(r'<link rel="stylesheet" href="https://fonts[^>]*>\n', '', s); assert n == 1
 r('content="width=device-width,initial-scale=1"', 'content="width=device-width,initial-scale=1,viewport-fit=cover"')
 r('<style>\n', '''<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
-<meta name="theme-color" content="#082f3a">
+<meta name="theme-color" content="#0b1d47">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Fathom witch">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Fathom">
 <style>
-''' + face)
+''')
 r('</style></head>', '''/* installed app: keep clear of the notch and home bar */
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 #hud{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 #kit{left:calc(12px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom))}
 .screen{padding-top:max(20px,env(safe-area-inset-top));padding-bottom:max(20px,env(safe-area-inset-bottom))}
-#install{background:#0b3b47;border-radius:12px;padding:10px 14px;margin-top:12px;font-size:16px}
+#title{padding:0}
+#layer{top:calc(15% + env(safe-area-inset-top)*.8)}#say{top:calc(29% + env(safe-area-inset-top)*.8)!important}
+#install{grid-column:1/-1;background:#122c64;box-shadow:0 0 0 2px #234fa1;padding:6px 12px;margin:0;font-size:16px;text-align:center}
 </style></head>''')
 r('<p class="small" id="best"></p>', '<p class="small" id="best"></p><p id="install" hidden>To install: tap Share in Safari, then Add to Home Screen.</p>')
 r('</body></html>', '''<script>
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){const w=navigator.serviceWorker,had=w.controller;w.register('sw.js').catch(()=>{});
+// a new version has arrived: switch to it at once, unless a dive is on
+w.addEventListener('controllerchange',()=>{if(had&&!fathom.G&&!document.getElementById('title').hidden)location.reload()})}
 if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone)document.getElementById('install').hidden=false;
 </script></body></html>''')
 (D / 'index.html').write_text(s)
-(D / 'manifest.webmanifest').write_text(json.dumps({'name': 'Fathom witch', 'short_name': 'Fathom witch', 'id': './', 'start_url': './', 'scope': './', 'display': 'standalone', 'background_color': '#082f3a', 'theme_color': '#082f3a', 'icons': [{'src': f'icon-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png'} for n in (192, 512)]}, indent=1))
+(D / 'manifest.webmanifest').write_text(json.dumps({'name': 'Fathom: Road to Atlantis', 'short_name': 'Fathom', 'id': './', 'start_url': './', 'scope': './', 'display': 'standalone', 'background_color': '#0b1d47', 'theme_color': '#0b1d47', 'icons': [{'src': f'icon-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png'} for n in (192, 512)]}, indent=1))
 (D / '.nojekyll').write_text('')
 files = sorted(p for p in D.iterdir() if p.name not in ('sw.js', '.nojekyll', 'FONT-LICENSES.txt'))
 v = hashlib.sha256(b''.join(p.read_bytes() for p in files)).hexdigest()[:10]

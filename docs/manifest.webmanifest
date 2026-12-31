@@ -1,12 +1,12 @@
 {
- "name": "Fathom witch",
- "short_name": "Fathom witch",
+ "name": "Fathom: Road to Atlantis",
+ "short_name": "Fathom",
  "id": "./",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#082f3a",
- "theme_color": "#082f3a",
+ "background_color": "#0b1d47",
+ "theme_color": "#0b1d47",
  "icons": [
   {
    "src": "icon-192.png",

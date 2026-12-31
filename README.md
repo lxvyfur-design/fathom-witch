@@ -1,7 +1,9 @@
-# Fathom witch
+# Fathom: Road to Atlantis
 
-A one-thumb survival roguelike. Your spells cast themselves; you choose where to stand.
+A one-thumb survival roguelike. A poor diver goes down through five depths to reach Atlantis. Your spells cast themselves; you choose where to stand.
 
-- `index.html`: the game's source, one file.
+- `index.html`: the game's source, one file, with its pictures and fonts inside.
 - `build.py`: builds `docs/`, the installable offline version. Run `python3 build.py` after changing `index.html`.
-- `docs/`: what GitHub Pages serves. Its fonts are under the SIL Open Font License (`docs/FONT-LICENSES.txt`).
+- `docs/`: what GitHub Pages serves.
+
+Sea floor scenery and effects are from the Legacy Collection by Luis Zuno (Ansimuz), CC0. The fonts, Jacquard 24 and Jersey 15, are under the SIL Open Font License (`docs/FONT-LICENSES.txt`).
