@@ -327,7 +327,7 @@ salt:['Salt heart','Heal 3 health every 25 kills',p=>p.leech=1],
 mirror:['Mirror scale','One extra pearl and frost shard per cast',p=>p.extra++],
 boots:['Lead boots','Take 25% less damage, swim 6% slower',p=>{p.armor*=.75;p.speed*=.94}]};
 const UPS={might:['Sharp coral','4% more damage',p=>p.might+=.04],vigor:['Thick skin','8 more health',p=>p.max+=8],fins:['Strong kick','3% faster swimming',p=>p.speed*=1.03],lure:['Mote sense','15% wider pickup',p=>p.mag*=1.15],haste:['Fast tongue','2% faster casting',p=>p.haste*=.98]};
-const EN={crab:{hp:10,sp:50,d:7,r:15,x:1},minnow:{hp:7,sp:98,d:5,r:12,x:1},jelly:{hp:32,sp:42,d:9,r:18,x:2},puffer:{hp:52,sp:52,d:11,r:16,x:3},angler:{hp:46,sp:55,d:10,r:20,x:4},isopod:{hp:320,sp:24,d:18,r:30,x:14}};
+const EN={crab:{hp:10,sp:50,d:7,r:15,x:1},minnow:{hp:7,sp:98,d:5,r:12,x:1},jelly:{hp:32,sp:42,d:9,r:18,x:2},puffer:{hp:52,sp:52,d:11,r:16,x:3},angler:{hp:46,sp:55,d:10,r:20,x:4},isopod:{hp:1000,flat:1,sp:24,d:18,r:30,x:14}};
 const GOAL=900;
 let G=null,mode='title',W=0,H=0,Z=1,DPR=1;
 const need=l=>Math.round(3+l*2.4+Math.pow(l,1.9)*.3);
@@ -408,7 +408,7 @@ const orbit=s=>s.id=='urchin'?{n:at([3,4,5,6,7],s.lv),r:96,d:at([15,17,20,25,33]
 const aura=s=>s.id=='undertow'?{r:at([74,84,96,110,128],s.lv),d:at([4,5.5,7.5,10,14],s.lv)}:s.id=='boil'?{r:160,d:19}:null;
 // ---------- foes
 function spawn(k,o={}){const p=G.p,b=EN[k]||EN.crab,m=G.t/60,R=Math.hypot(W,H)/Z/2+50,a=o.a??rnd(TAU);
- const hp=b.hp*(1+m*.27+m*m*.12)*(1+Math.max(0,m-4)**2*LATE)*(o.el?11:1);
+ const hp=b.hp*(b.flat?1:(1+m*.27+m*m*.12)*(1+Math.max(0,m-4)**2*LATE))*(o.el?11:1);
  const e={k,x:p.x+Math.cos(a)*R,y:p.y+Math.sin(a)*R,hp,mx:hp,sp:b.sp*rnd(1.12,.9)*(1+Math.min(m,15)*.018),d:b.d*(1+m*.09)*(o.el?1.4:1),r:b.r*(o.el?1.9:1),x0:b.x,el:o.el,kx:0,ky:0,fl:0,sl:0,ot:0,at:rnd(2),ph:rnd(9),cd:rnd(4,2)};
  Object.assign(e,o);G.en.push(e);return e}
 function mix(){const m=G.t/60,a=['crab'];if(m>.7)a.push('minnow');if(m>1.8)a.push('jelly','crab');if(m>3.2)a.push('puffer','minnow');if(m>4.5)a.push('angler','jelly');if(m>6.5)a.push('isopod','jelly');if(m>9)a.push('isopod','puffer','angler');if(m>9)a.shift();return pickOf(a)}
