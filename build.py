@@ -23,7 +23,7 @@ r('<p class="small" id="best"></p>', '<p class="small" id="best"></p><p id="inst
 r('</body></html>', '''<script>
 if('serviceWorker' in navigator){const w=navigator.serviceWorker,had=w.controller;w.register('sw.js').catch(()=>{});
 // a new version has arrived: switch to it at once, unless a dive is on
-w.addEventListener('controllerchange',()=>{if(had&&!fathom.G&&!document.getElementById('title').hidden)location.reload()})}
+w.addEventListener('controllerchange',()=>{if(had&&!fathom.G&&!document.getElementById('title').hidden&&!document.querySelector('#menu.away'))location.reload()})}
 if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone)document.getElementById('install').hidden=false;
 </script></body></html>''')
 (D / 'index.html').write_text(s)
