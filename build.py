@@ -10,15 +10,12 @@ r('<style>\n', '''<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Fathom">
-<script>
-// iPhone Home Screen apps can lay the page out one status bar too short, which leaves a dead strip at the bottom: measure it and stretch over it
-{const E=document.documentElement,gap=()=>{const g=navigator.standalone&&innerWidth<innerHeight?screen.height-E.clientHeight:0;E.style.setProperty('--gap',(g>0&&g<100?g:0)+'px')};gap();addEventListener('resize',gap);addEventListener('pageshow',gap)}
-</script>
 <style>
 ''')
 r('</style></head>', '''/* installed app: keep clear of the notch and home bar */
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
-canvas#c{height:calc(100% + var(--gap,0px))}.screen,#hud,body::after,#title::after{bottom:calc(-1*var(--gap,0px))}
+/* iPhone Home Screen apps get a viewport one status bar too short, and nothing is drawn past it, unless the page itself is as tall as the screen (WebKit 301108) */
+@media (display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}}
 #layer{top:calc(15% + env(safe-area-inset-top)*.8)}#say{top:calc(29% + env(safe-area-inset-top)*.8)!important}
 #install{grid-column:1/-1;background:#122c64;box-shadow:0 0 0 2px #234fa1;padding:6px 12px;margin:0;font-size:16px;text-align:center}
 </style></head>''')
