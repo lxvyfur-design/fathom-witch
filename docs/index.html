@@ -2,12 +2,15 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Fathom: Road to Atlantis</title>
 <meta name="claude:search" content="A one-thumb survival roguelike in the vein of Magic Survival and Vampire Survivors. You steer a poor diver across the sea floor while spells cast themselves, collect gems to level up, build synergies from 17 spells in five schools, fuse them, dive through five depths from the shallows to Atlantis with a boss at each and Poseidon at the end, earn doubloons for permanent spell upgrades and try to last 15 minutes. In 16-bit pixel art: a ragged diver with brass goggles, a rusty air tank and a glowing pearl, crabs, jellyfish and pufferfish over blue sunken ruins, with an animated menu of drifting bubbles and fish, a settings page and pixel lettering.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#050c24">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
-<meta name="theme-color" content="#0b1d47">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Fathom">
+<script>
+// iPhone Home Screen apps can lay the page out one status bar too short, which leaves a dead strip at the bottom: measure it and stretch over it
+{const E=document.documentElement,gap=()=>{const g=navigator.standalone&&innerWidth<innerHeight?screen.height-E.clientHeight:0;E.style.setProperty('--gap',(g>0&&g<100?g:0)+'px')};gap();addEventListener('resize',gap);addEventListener('pageshow',gap)}
+</script>
 <style>
 :root{color-scheme:dark;--deep:#0b1d47;--sea:#17427e;--sea2:#234fa1;--foam:#eef5ff;--sun:#ffc95e;--coral:#ff6f7d;--soft:#a8cbf5}
 *{box-sizing:border-box;min-width:0}
@@ -50,7 +53,6 @@ button:disabled{opacity:.45;cursor:default}
 #btns svg{width:22px;height:22px}
 #boss{width:min(460px,80vw);margin:0 auto;text-align:center;font-weight:800}
 #boss div{height:12px;background:#0a1738;border-radius:6px;overflow:hidden}#boss i{display:block;height:100%;background:var(--coral);transform-origin:0 0}
-#kit{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 24px)}
 .chip{position:relative;width:40px;height:40px;background:#122c64;border-radius:10px;padding:5px}
 .chip img{width:100%;height:100%;display:block}
 .chip em{position:absolute;right:-3px;bottom:-5px;background:var(--foam);color:#0b1d47;font:800 13px/17px "Jersey 15",sans-serif;min-width:17px;text-align:center;border-radius:9px}
@@ -122,7 +124,7 @@ button:active:not(:disabled){transform:translateY(2px)}
 .go,.up button,.tabs button[aria-pressed=true]{box-shadow:0 -3px #0a1738,0 3px #0a1738,-3px 0 #0a1738,3px 0 #0a1738,inset 0 3px #fff0b8,inset 0 -4px #d98a3c}
 .card{box-shadow:0 -3px #5fd9e6,0 3px #0a1738,-3px 0 #3ea3b5,3px 0 #3ea3b5,inset 0 -5px #15336f}.card.fuse{box-shadow:0 -3px #fff0b8,0 3px #0a1738,-3px 0 #d98a3c,3px 0 #d98a3c,inset 0 -5px #e0963f}
 .card b{font-size:23px}.card .ic{background:#0f2656}.card.fuse .ic{background:#2a1a4a}
-.chip{box-shadow:0 -2px #3ea3b5,0 2px #0a1738,-2px 0 #234fa1,2px 0 #234fa1}#kit{gap:9px}.cards{gap:16px}.list,.recipes{gap:12px}.tabs,.row{gap:14px}
+.chip{box-shadow:0 -2px #3ea3b5,0 2px #0a1738,-2px 0 #234fa1,2px 0 #234fa1}.cards{gap:16px}.list,.recipes{gap:12px}.tabs,.row{gap:14px}
 .tag,.up .meter,.bar div,.bar i,#boss div,.run h3 b,.chip em{border-radius:0!important}.up .meter{height:10px}
 #grim,#past,#set{background:linear-gradient(#234fa1,#122c64 38%,#0b1d47)}
 .up button{display:inline-flex;gap:6px;align-items:center;justify-content:center;min-width:76px}.up button img{width:22px!important;height:22px!important;flex:none}
@@ -165,12 +167,21 @@ button:active:not(:disabled){transform:translateY(2px)}
 #title h1{font-size:clamp(84px,27vw,168px)!important;line-height:.74!important}#title h1 small{display:block;font-size:.4em;line-height:1;margin-top:.16em;color:#ffe08a;text-shadow:0 3px #8a4a1c,0 6px #122c64}
 @media(max-height:620px){#title h1{font-size:min(64px,20vw)!important}}@media(max-height:460px){#title h1{font-size:52px!important}#title h1 small{display:inline;margin-left:.35em;font-size:.62em}}
 #ups button:disabled{pointer-events:none}
+/* fill the screen edge to edge; the bottom sinks into the same dark the page sits on, so no edge shows */
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--abyss:24vh}
+html,body{background:#050c24}
+body::after,#title::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--abyss) + var(--sb));pointer-events:none;z-index:1;background:linear-gradient(#050c2400,#050c2438 30%,#050c2494 58%,#050c24e0 82%,#050c24 calc(100% - var(--sb)*.5))}
+#title::after{height:calc(44vh + var(--sb));z-index:0}
+#hud{padding:var(--st) var(--sr) 0 var(--sl)}
+#menu{padding-left:max(18px,var(--sl));padding-right:max(18px,var(--sr))}
+.veil{padding:calc(20px + var(--st)) max(16px,var(--sr)) calc(20px + var(--sb)) max(16px,var(--sl));background:linear-gradient(#0a1840e6 72%,#050c24)}
+#grim,#past,#set{background:linear-gradient(#234fa1,#122c64 38%,#0b1d47 74%,#050c24)}
+#batt{position:absolute;right:calc(14px + var(--sr));bottom:calc(14px + var(--sb));width:24px;height:12px;padding:2px;border:2px solid #eef5ff;opacity:.28}#batt::after{content:"";position:absolute;right:-5px;top:2px;width:3px;height:4px;background:#eef5ff}#batt i{display:block;height:100%;background:#eef5ff}#batt.low{opacity:.5}#batt.low i{background:var(--coral)}
+#have h3{font:400 24px/1 "Jersey 15",sans-serif;margin:18px 0 8px;color:#ffc95e}#have h3:first-child{margin-top:0}#have em{font-style:normal;color:#ffe08a}#have .recipes div{font-size:16px}
+#deck.held #start{grid-column:1/-1;min-height:54px;font-size:22px}@media(max-height:620px) and (min-width:560px){#deck.held{grid-template-columns:1fr 1fr 1fr}#deck.held #cont{grid-column:1/-1}#deck.held #start{grid-column:auto}}
 /* installed app: keep clear of the notch and home bar */
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
-#hud{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
-#kit{left:calc(12px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom))}
-.screen{padding-top:max(20px,env(safe-area-inset-top));padding-bottom:max(20px,env(safe-area-inset-bottom))}
-#title{padding:0}
+canvas#c{height:calc(100% + var(--gap,0px))}.screen,#hud,body::after,#title::after{bottom:calc(-1*var(--gap,0px))}
 #layer{top:calc(15% + env(safe-area-inset-top)*.8)}#say{top:calc(29% + env(safe-area-inset-top)*.8)!important}
 #install{grid-column:1/-1;background:#122c64;box-shadow:0 0 0 2px #234fa1;padding:6px 12px;margin:0;font-size:16px;text-align:center}
 </style></head><body>
@@ -180,13 +191,13 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;o
   <div id="top"><div><b id="lvl"></b><br><span id="kills"></span><br><span class="cash"><img alt="Doubloons" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABpUlEQVR42mNgGOmAkVyNxnKq/5H5Zx/dJsssFnItPbPHA0XOxIXhPzmOYSTFYhRL319CVSSoh+SYHUQ7hJEYy+EWo1uKC0AdY+Kyg6AjGImynFiLsTiEkCOYaGY5NMTO7PHASLAEQwCf5dePv8Zrp6alKEkhwURNy3GqwRMSLLiCjhzLkdUih8ThU98YPnw5QjgKcPkem+WaEQWYFq+YgDM6Dp/6xmDrboERFUyEfE+s5YSiw9aMi2Hz2iPE5wJqg8OnvuGPAlKCHz0k0IOelGhgIpT4qAmwRQMTMcFEy2hAccCHL39oHgI4HXD20W3GxulfaOqAzfs+MTRO/4KSDVmwBRM2l+LLhsQkRlzRi5EN0aMBa9lOJEDWi8tTjFjrgtVSFBXF2ByOLfhxFkSb930irpYj0nJ8uQvDAbDESK4jsFn+4csfrL7H2yIyllP9X5/Jw+DrxEdRvsdnOd66AD0kSC2kiLGcYGWE7IgPX/7AHYHLMTBxmHpClpPcLK/P5IGLCfCwMNiaccHLDeQ0AyvQqNIsx9UxQXYMsqU06ZjQsms2CgDPBiePnMDOkQAAAABJRU5ErkJggg==" id="cashI"><span id="dubs"></span></span></div><div style="text-align:center"><div id="clock">0:00</div><span id="deep"></span></div>
   <div id="btns"><button id="mute" aria-label="Sound"></button><button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="#eafff7"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button></div></div>
   <div id="boss" hidden><span id="bossT"></span><div id="bossF"><em id="bossS"></em><p><u id="bossU"></u><i id="bossI"></i></p></div></div>
-  <div id="say" role="status"></div><div id="layer" role="status"></div><div id="kit"></div>
+  <div id="say" role="status"></div><div id="layer" role="status"></div><div id="batt" role="img" hidden><i></i></div>
 </div>
 <main id="title" class="screen">
   <i class="l far"></i><i class="l sand"></i><i class="l fore"></i>
   <canvas id="sea" aria-hidden="true"></canvas><div id="menu"><div id="bar"><div id="cash"></div><button id="gear" aria-label="Settings"></button></div>
   <div id="stage"><h1>Fathom<small>Road to Atlantis</small></h1><div id="hero"></div></div>
-  <div id="deck"><p class="small" id="best"></p><p id="install" hidden>To install: tap Share in Safari, then Add to Home Screen.</p><button class="go" id="start">Dive in</button><button id="openG">Grimoire</button><button id="openP">Past runs</button></div></div>
+  <div id="deck"><p class="small" id="best"></p><p id="install" hidden>To install: tap Share in Safari, then Add to Home Screen.</p><button class="go" id="cont" hidden></button><button class="go" id="start">Dive in</button><button id="openG">Grimoire</button><button id="openP">Past runs</button></div></div>
 </main>
 <section id="set" class="screen veil" hidden><div class="box"><h2>Settings</h2><div class="setrow"><span>Sound</span><button id="setS"></button></div><div class="setrow"><span>Music</span><button id="setM"></button></div>
 <div class="setrow"><span>The story so far</span><button id="setT">Watch</button></div><div><h3>How to play</h3><p>Drag anywhere to swim, or use WASD or the arrow keys. Your spells cast themselves. Pick up gems to level up and doubloons to upgrade spells between dives.</p></div><div><h3>Credits</h3><p>Sea floor scenery, explosions and colours by Luis Zuno (Ansimuz). Lettering in Jacquard 24 and Jersey 15.</p></div><div class="row mid"><button class="go" id="closeS">Back</button></div></div></section>
@@ -194,7 +205,7 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;o
 <section id="grim" class="screen veil" hidden><div class="box"><h2>Grimoire</h2><div class="purse" id="purse"></div><div class="tabs" id="tabs"><button id="tab-spells" data-t="spells">Spells</button><button id="tab-body" data-t="body">Body</button><button id="tab-builds" data-t="builds">Builds</button></div><p id="tabN" style="text-align:center"></p><div class="list" id="ups"></div><div class="row mid"><button class="go" id="closeG">Back</button></div></div></section>
 <section id="past" class="screen veil" hidden><div class="box"><h2>Past runs</h2><p id="pastN" style="text-align:center"></p><div class="list" id="runs"></div><div class="row mid"><button class="go" id="closeP">Back</button></div></div></section>
 <section id="pick" class="screen veil" hidden><div class="box"><h2 id="pickT"></h2><div class="cards" id="cards"></div><div class="row mid"><button id="reroll"></button></div></div></section>
-<section id="paused" class="screen veil" hidden><div class="box"><h2>Paused</h2><div class="recipes" id="have"></div><p style="text-align:center">Move with WASD, the arrow keys, or by dragging anywhere. Esc or P pauses.</p><div class="row mid"><button class="go" id="resume">Resume</button><button id="mus">Music on</button><button id="quit">End run</button></div></div></section>
+<section id="paused" class="screen veil" hidden><div class="box"><h2>Paused</h2><div class="row mid"><button class="go" id="resume">Resume</button><button id="mus">Music on</button><button id="stow">Save and exit</button><button id="quit">End run</button></div><p id="stowN" role="status" style="text-align:center;margin:0"></p><div id="have"></div><p style="text-align:center">Move with WASD, the arrow keys, or by dragging anywhere. Esc or P pauses.</p></div></section>
 <section id="over" class="screen veil" hidden><div class="box"><div id="overK"></div><h2 id="overT"></h2><p id="overS"></p><div class="stats" id="stats"></div><div id="dmg"></div><div class="row mid"><button class="go" id="again">Dive again</button><button id="endless">Keep going</button><button id="home">Title</button></div></div></section>
 <script>
 {
@@ -472,16 +483,18 @@ function choose(i,force){const o=opts[i];if(!o||mode!='pick'||!force&&performanc
  else if(o.t=='fuse'){const f=FU[o.id];G.sp=G.sp.filter(s=>s.id!=f.a&&s.id!=f.b);G.sp.push({id:o.id,lv:1,t:.2});beep('boom')}
  else{const s=G.sp.find(s=>s.id==o.id);s?s.lv++:G.sp.push({id:o.id,lv:mast(o.id)>=10?2:1,t:.2})}
  calc();
- $('pick').hidden=true;kit();mode='play';G.p.inv=Math.max(G.p.inv,.5);if(G.queue.length)offer()}
-const kit=()=>{$('kit').innerHTML=G.sp.map(s=>`<span class="chip">${icon(s.id)}<em>${FU[s.id]?'F':s.lv}</em></span>`).join('')};
+ $('pick').hidden=true;mode='play';G.p.inv=Math.max(G.p.inv,.5);if(G.queue.length)offer()}
 // ---------- screens
 const clock=t=>`${t/60|0}:${String(t%60|0).padStart(2,'0')}`;
 let sayT=0;function say(t){$('say').textContent=t;$('say').style.opacity=1;clearTimeout(sayT);sayT=setTimeout(()=>$('say').style.opacity=0,1800)}
 function show(id){for(const s of ['title','tale','set','grim','past','pick','paused','over'])$(s).hidden=s!=id;$('hud').hidden=['title','tale','set','grim','past'].includes(id)}
-function start(){newRun();show('');$('boss').hidden=true;mode='play';kit();audio();G.queue.push('start');offer();setTimeout(()=>{if(G&&G.t<2)banner()},60)}
-function pause(){if(mode!='play')return;mode='paused';joy.on=false;$('have').innerHTML=[...G.sp.map(s=>[s.id,base(s.id).n,FU[s.id]?'Fusion':'Level '+s.lv]),...Object.keys(G.pa).map(k=>[k,PA[k][0],'Level '+G.pa[k]]),...G.re.map(k=>[k,RE[k][0],RE[k][1]]),...Object.keys(G.set).filter(k=>G.set[k]>1).map(k=>[{storm:'eel',fire:'wake',frost:'nova',tide:'wave',plunder:'coin'}[k],SC[k].n+' bonus',SC[k].b.slice(0,Math.min(3,G.set[k])-1).join('. ')])].map(r=>`<div>${icon(r[0])}<span><b>${r[1]}</b><br>${r[2]}</span></div>`).join('');$('paused').hidden=false;$('resume').focus()}
+function start(){newRun();show('');$('boss').hidden=true;mode='play';audio();G.queue.push('start');offer();setTimeout(()=>{if(G&&G.t<2)banner()},60)}
+function pause(){if(mode!='play')return;mode='paused';joy.on=false;const own=(h,a)=>a.length?`<h3>${h}</h3><div class="recipes">${a.map(r=>`<div>${icon(r[0])}<span><b>${r[1]}</b>${r[2]?` <em>${r[2]}</em>`:''}<br>${r[3]}</span></div>`).join('')}</div>`:'',lit=k=>'Level '+k;
+ $('have').innerHTML=own('Fusions',G.sp.filter(s=>FU[s.id]).map(s=>[s.id,FU[s.id].n,'',FU[s.id].d]))+own('Spells',G.sp.filter(s=>!FU[s.id]).map(s=>[s.id,SP[s.id].n,lit(s.lv),SP[s.id].d]))+own('Abilities',Object.keys(G.pa).map(k=>[k,PA[k][0],lit(G.pa[k]),PA[k][1]+(G.pa[k]>1?', per level':'')]))+own('Relics',G.re.map(k=>[k,RE[k][0],'',RE[k][1]]))
+  +own('Set bonuses',Object.keys(G.set).filter(k=>G.set[k]>1).map(k=>[{storm:'eel',fire:'wake',frost:'nova',tide:'wave',plunder:'coin'}[k],SC[k].n,G.set[k]+' spells',SC[k].b.slice(0,Math.min(3,G.set[k])-1).join('. ')]));$('paused').scrollTop=0;
+ $('stow').hidden=!!G.dead;$('stowN').textContent=!G.dead&&save.dive&&save.dive.id!=G.id?`Saving replaces your other saved dive (${clock(save.dive.t)}, level ${save.dive.lv}).`:'';$('paused').hidden=false;$('resume').focus({preventScroll:true})}
 function resume(){$('paused').hidden=true;mode='play'}
-function finish(win){$('say').style.opacity=0;mode='over';const got=Math.round(G.kills/12+G.t/10)+(win?150:0)-(G.paid||0);G.paid=(G.paid||0)+got;save.shells+=got;const dub=G.coins+Math.round(G.kills/40)-(G.paidD||0);G.paidD=(G.paidD||0)+dub;save.dub=(save.dub||0)+dub;const rec=G.t>save.best;save.best=Math.max(save.best,G.t);save.kills=Math.max(save.kills,G.kills);save.deep=Math.max(save.deep||0,depth());logRun(win);store();
+function finish(win){$('say').style.opacity=0;mode='over';const got=Math.round(G.kills/12+G.t/10)+(win?150:0)-(G.paid||0);G.paid=(G.paid||0)+got;save.shells+=got;const dub=G.coins+Math.round(G.kills/40)-(G.paidD||0);G.paidD=(G.paidD||0)+dub;save.dub=(save.dub||0)+dub;const rec=G.t>save.best;save.best=Math.max(save.best,G.t);save.kills=Math.max(save.kills,G.kills);save.deep=Math.max(save.deep||0,depth());if(save.dive&&save.dive.id==G.id)delete save.dive;logRun(win);store();
  $('overT').textContent=win?'Poseidon falls':rec&&G.t>60?'Drowned, but deeper than ever':'The sea takes you';
  $('overK').hidden=win;$('overS').textContent=win?'The gold of Atlantis is yours. Your family will never know hunger or fear again.':`Lost in ${LAY[G.lay].n}, ${depth().toLocaleString()} m down. Your family is still waiting.`;
  $('stats').innerHTML=[[clock(G.t),'survived'],[G.kills,'foes'],[G.lv,'level'],['+'+dub,'doubloons'],['+'+got,'shells']].map(s=>`<div><b>${s[0]}</b>${s[1]}</div>`).join('');
@@ -495,13 +508,13 @@ function past(){const rs=(Array.isArray(save.runs)?save.runs:[]).filter(r=>r&&r.
  $('runs').innerHTML=rs.map(r=>{const w=WHO[r.who]||WHO[0],bs=BOSS.slice(0,r.boss|0).map(b=>b[0]),re=(r.re||[]).filter(k=>RE[k]).map(k=>RE[k][0]),d=new Date(+r.at);
   return `<article class="run">${wz(0,'64px')}<div><h3>${clock(+r.t)}${r.won?'<b>Won</b>':''}${r.t==top&&rs.length>1?'<b>Longest here</b>':''}<span>${d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}, ${d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</span></h3><p>${LAY[Math.min(4,r.boss|0)].n}. Level ${+r.lv}, ${+r.kills} foes. ${bs.length?'Beat '+bs.join(', ')+'.':'No bosses beaten.'}</p><div class="kitrow">${(r.sp||[]).filter(s=>base(s[0])).map(s=>`<span class="chip" title="${base(s[0]).n}">${icon(s[0])}<em>${FU[s[0]]?'F':+s[1]}</em></span>`).join('')}</div>${re.length?`<p>Relics: ${re.join(', ')}</p>`:''}</div></article>`}).join('')}
 function home(){mode='title';G=null;show('title');menu()}
-function menu(){$('hero').innerHTML=wz('hero','100%');$('gear').innerHTML=icon('gear');$('cash').innerHTML=`<span class="pill" role="img" aria-label="${save.dub||0} doubloons">${icon('coin')}${save.dub||0}</span><span class="pill" role="img" aria-label="${save.shells} shells">${icon('conch')}${save.shells}</span>`;$('best').textContent=save.best?`Best dive ${clock(save.best)}${save.deep?`, ${save.deep.toLocaleString()} m deep`:`, ${save.kills} foes`}`:'Drag anywhere to swim'}
+function menu(){const d=save.dive;$('cont').hidden=!d;$('deck').classList.toggle('held',!!d);$('start').classList.toggle('go',!d);$('start').textContent=d?'New dive':'Dive in';if(d)$('cont').textContent=`Continue ${clock(d.t)}`;$('hero').innerHTML=wz('hero','100%');$('gear').innerHTML=icon('gear');$('cash').innerHTML=`<span class="pill" role="img" aria-label="${save.dub||0} doubloons">${icon('coin')}${save.dub||0}</span><span class="pill" role="img" aria-label="${save.shells} shells">${icon('conch')}${save.shells}</span>`;$('best').textContent=save.best?`Best dive ${clock(save.best)}${save.deep?`, ${save.deep.toLocaleString()} m deep`:`, ${save.kills} foes`}`:'Drag anywhere to swim'}
 const setI=()=>{for(const [b,v] of [['setS',!save.mute],['setM',!save.nomus]]){$(b).textContent=v?'On':'Off';$(b).setAttribute('aria-pressed',v);$(b).setAttribute('aria-label',(b=='setS'?'Sound ':'Music ')+(v?'on':'off'))}};
 // ---------- the living menu: bubbles, fish and light, drawn small and scaled up so it stays 16-bit
 const sea=(()=>{const c=$('sea'),x=c.getContext('2d'),B=[],F=[];let w=0,h=0,t=0,last=0,next=0;const K=3;
  const bub=(X,Y,r,v)=>B.push({x:X,y:Y,r,v:v||9+r*5+Math.random()*8,q:Math.random()*9,p:0});
  const fish=a=>({k:Math.random()<.72?'minnow':'jelly',x:a?Math.random()*w:-1,y:h*(.27+Math.random()*.45),d:Math.random()<.5?1:-1,v:7+Math.random()*9,s:.45+Math.random()*.35,q:Math.random()*9});
- const size=()=>{const W=Math.ceil(innerWidth/K),H=Math.ceil(innerHeight/K);if(W==w&&H==h)return;w=c.width=W;h=c.height=H;x.imageSmoothingEnabled=false;B.length=F.length=0;for(let i=0;i<26;i++)bub(Math.random()*w,Math.random()*h,1+Math.random()**2*4|0);for(let i=0;i<5;i++)F.push(fish(1))};
+ const size=()=>{const W=Math.ceil((c.clientWidth||innerWidth)/K),H=Math.ceil((c.clientHeight||innerHeight)/K);if(W==w&&H==h)return;w=c.width=W;h=c.height=H;x.imageSmoothingEnabled=false;B.length=F.length=0;for(let i=0;i<26;i++)bub(Math.random()*w,Math.random()*h,1+Math.random()**2*4|0);for(let i=0;i<5;i++)F.push(fish(1))};
  const ring=(X,Y,r)=>{X|=0;Y|=0;if(r<2){x.fillStyle='#cfeeff';x.fillRect(X,Y,r,r);return}x.fillStyle='#bfe8ff';for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){const d=Math.hypot(a,b);if(d<=r+.2&&d>r-.85)x.fillRect(X+a,Y+b,1,1)}x.fillStyle='#ffffff';x.fillRect(X-(r>>1),Y-(r>>1),r>3?2:1,1)};
  const draw=dt=>{size();t+=dt;x.clearRect(0,0,w,h);
   x.fillStyle='#9fe6ff';for(let i=0;i<6;i++){const X=w*(((i*.23+Math.sin(t*.13+i*2)*.05)%1.2)),W=w*(.05+.025*Math.sin(t*.4+i));x.globalAlpha=.07+.05*Math.sin(t*.6+i*1.9);x.beginPath();x.moveTo(X,0);x.lineTo(X+W,0);x.lineTo(X+W*2-w*.25,h);x.lineTo(X-w*.25,h);x.fill()}
@@ -555,7 +568,7 @@ function ui(k){if(!ac||save.mute)return;const a=ac,go=()=>{if(a!==ac||a.state!='
   p.setValueAtTime(f,s);p.exponentialRampToValueAtTime(t,s+d);g.connect(a.destination);o.start(s);o.stop(s+d+.02)}};
  // the very first tap is also what wakes the sound up, so give it a moment
  if(a.state=='running')go();else{const t0=performance.now();a.resume?.()?.then?.(()=>performance.now()-t0<400&&go(),()=>{})}}
-const UIK={gear:'open',openG:'open',openP:'open',setT:'page',taleN:'page',taleS:'back',closeS:'back',closeG:'back',closeP:'back',home:'back',start:'dive',again:'dive',endless:'resume',pause:'pause',resume:'resume',reroll:'roll',quit:'',setS:'on',mute:'on'};
+const UIK={gear:'open',openG:'open',openP:'open',setT:'page',taleN:'page',taleS:'back',closeS:'back',closeG:'back',closeP:'back',home:'back',start:'dive',again:'dive',endless:'resume',pause:'pause',resume:'resume',stow:'back',cont:'dive',reroll:'roll',quit:'',setS:'on',mute:'on'};
 document.addEventListener('click',e=>{const b=e.composedPath().find(n=>n.tagName=='BUTTON');
  if(!b){const q=[...document.querySelectorAll('#ups button:disabled')].find(q=>{const r=q.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom});if(q&&!$('grim').hidden)ui('deny');return}
  if(b.classList.contains('card')||b.disabled)return;let k=UIK[b.id]??'tap';
@@ -596,7 +609,7 @@ const musI=()=>{$('mus').textContent=save.nomus?'Music off':'Music on';$('mus').
 const muteI=()=>{$('mute').innerHTML=`<svg viewBox="0 0 24 24" fill="#eafff7"><path d="M3 9h4l6-5v16l-6-5H3Z"/><path d="${save.mute?'M16 9l6 6M22 9l-6 6':'M16 8q3 4 0 8M19 5q5 7 0 14'}" stroke="#eafff7" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;$('mute').setAttribute('aria-pressed',!save.mute)};
 // ---------- drawing
 const cv=$('c'),x=cv.getContext('2d',{alpha:false});let vig=null;
-function size(){W=innerWidth||800;H=innerHeight||600;DPR=Math.min(devicePixelRatio||1,2);cv.width=W*DPR;cv.height=H*DPR;Z=clamp(Math.sqrt(W*H/(840*640)),.72,2);
+function size(){W=cv.clientWidth||innerWidth||800;H=cv.clientHeight||innerHeight||600;DPR=Math.min(devicePixelRatio||1,2);cv.width=W*DPR;cv.height=H*DPR;Z=clamp(Math.sqrt(W*H/(840*640)),.72,2);
  vig=document.createElement('canvas');vig.width=vig.height=256;const v=vig.getContext('2d'),g=v.createRadialGradient(128,128,60,128,128,180);g.addColorStop(0,'#04202a00');g.addColorStop(1,'#04202ad0');v.fillStyle=g;v.fillRect(0,0,256,256)}
 // Slanted light from the surface, and slow bubbles
 function rays(){x.save();x.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const X=((i*.27+Math.sin(G.t*.05+i*2)*.06)%1.2)*W,w=W*(.05+.03*Math.sin(G.t*.21+i));x.globalAlpha=.045+.025*Math.sin(G.t*.4+i*1.7);x.globalAlpha*=LAY[seen()].ra;x.fillStyle=LAY[seen()].ray;x.beginPath();x.moveTo(X,0);x.lineTo(X+w,0);x.lineTo(X+w*2.2-W*.22,H);x.lineTo(X-W*.22,H);x.fill()}
@@ -653,7 +666,10 @@ function render(){const p=G.p,vw=W/Z/2+20,vh=H/Z/2+20;let sx=0,sy=0;if(G.shake>0
  for(const q of G.pick)if(q.k=='chest'&&!(Math.abs(q.x-p.x)<vw-30&&Math.abs(q.y-p.y)<vh-30)){const a=Math.atan2(q.y-p.y,q.x-p.x),m=Math.min((W/2-34)/Math.abs(Math.cos(a)||.001),(H/2-80)/Math.abs(Math.sin(a)||.001));x.save();x.translate(W/2+Math.cos(a)*m,H/2+Math.sin(a)*m);x.rotate(a);x.fillStyle='#ffd23f';x.beginPath();x.moveTo(14,0);x.lineTo(-8,-10);x.lineTo(-8,10);x.fill();x.restore()}
  if(joy.on){x.globalAlpha=.35;x.strokeStyle='#eafff7';x.lineWidth=3;x.beginPath();x.arc(joy.x,joy.y,50,0,TAU);x.stroke();disc(joy.x+joy.dx*50,joy.y+joy.dy*50,20,'#eafff7');x.globalAlpha=1}}
 const xpI=$('xp').firstElementChild,xpB=$('xp'),put=(e,t)=>{if(e.textContent!==t)e.textContent=t};
-function hud(){{const v=clamp(G.xp/need(G.lv),0,1);xpB.style.setProperty('--v',(v*100).toFixed(1)+'%');xpB.classList.toggle('hot',v>.8)}put($('deep'),depth().toLocaleString()+' m');put($('clock'),clock(G.t));put($('lvl'),'Level '+G.lv);put($('kills'),G.kills+' foes');put($('dubs'),''+G.coins);if(G.boss){const v=(clamp(G.boss.hp/G.boss.mx,0,1)*100).toFixed(1)+'%';if($('bossI').style.width!=v)$('bossI').style.width=$('bossU').style.width=v}}
+// a faint battery, only where the browser tells pages the level (iPhone and Safari never do)
+try{navigator.getBattery?.().then(b=>{const f=()=>{const e=$('batt'),v=clamp(b.level,0,1);e.hidden=false;e.firstElementChild.style.width=Math.max(8,v*100)+'%';e.classList.toggle('low',v<=.2&&!b.charging);e.setAttribute('aria-label','Battery '+Math.round(v*100)+'%')};f();b.addEventListener('levelchange',f);b.addEventListener('chargingchange',f)}).catch(()=>{})}catch(e){}
+let sunk=-1;
+function hud(){const S=seen();if(S!=sunk){sunk=S;document.documentElement.style.setProperty('--abyss',18+S*4+'vh')}{const v=clamp(G.xp/need(G.lv),0,1);xpB.style.setProperty('--v',(v*100).toFixed(1)+'%');xpB.classList.toggle('hot',v>.8)}put($('deep'),depth().toLocaleString()+' m');put($('clock'),clock(G.t));put($('lvl'),'Level '+G.lv);put($('kills'),G.kills+' foes');put($('dubs'),''+G.coins);if(G.boss){const v=(clamp(G.boss.hp/G.boss.mx,0,1)*100).toFixed(1)+'%';if($('bossI').style.width!=v)$('bossI').style.width=$('bossU').style.width=v}}
 let prev=0,acc=0;const DT=1/60;
 function frame(t){requestAnimationFrame(frame);const d=Math.min(.05,(t-prev)/1e3);prev=t;if(!G)return;if(mode=='play'){acc+=d;while(acc>=DT&&mode=='play'){acc-=DT;step(DT)}}else acc=0;if(G){render();hud()}}
 // ---------- input
@@ -677,9 +693,16 @@ on('ups',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const k
 addEventListener('resize',size);size();muteI();musI();save.who=0;save.dub=+save.dub||0;
 self.fathom={get G(){return G},get mode(){return mode},get opts(){return opts},step,choose,start,joy,render}; // for testing from the console
 // a new version of the page reloads it: carry the run across, paused
-const hot=self.claude?.hot,boot=d=>{const r=d&&d.run;if(!r){menu();return}newRun();Object.assign(G,r);calc();show('');kit();mode='play';pause()};
-hot?.snapshot?.(()=>G&&mode!='over'?{run:{p:G.p,t:G.t,lv:G.lv,xp:G.xp,kills:G.kills,sp:G.sp,pa:G.pa,re:G.re,dmg:G.dmg,rr:G.rr,coins:G.coins,paidD:G.paidD,bossN:G.boss?G.bossN-1:G.bossN,lay:G.lay,ls:G.ls,won:G.won,id:G.id,paid:G.paid,queue:mode=='pick'?[kind,...G.queue]:G.queue}}:{});
-menu();hot?.ready?hot.ready(boot):boot(hot?.data);requestAnimationFrame(frame);
+const hot=self.claude?.hot,boot=d=>{const r=d&&d.run;if(!r){menu();return}newRun();Object.assign(G,r);calc();show('');mode='play';pause()};
+const pack=()=>({p:G.p,t:G.t,lv:G.lv,xp:G.xp,kills:G.kills,sp:G.sp,pa:G.pa,re:G.re,dmg:G.dmg,rr:G.rr,coins:G.coins,paidD:G.paidD,bossN:G.boss?G.bossN-1:G.bossN,lay:G.lay,ls:G.ls,won:G.won,id:G.id,paid:G.paid,queue:mode=='pick'?[kind,...G.queue]:G.queue,set:G.set,ring:G.ring,elite:G.elite,pick:G.pick});
+hot?.snapshot?.(()=>G&&mode!='over'?{run:pack()}:{});
+// one saved dive, kept until that dive ends or another is saved over it
+const stow=()=>{if(mode!='paused'||G.dead)return;const old=save.dive;G.id=G.id||Date.now();save.dive=JSON.parse(JSON.stringify(pack()));let ok=false;
+ try{const j=JSON.stringify(save);localStorage.setItem(KEY,j);ok=localStorage.getItem(KEY)==j}catch(e){}
+ if(ok)home();else{if(old)save.dive=old;else delete save.dive;$('stowN').textContent='This browser is not letting the game save. Your dive is still here, so you can resume it.'}};
+const cont=()=>{if(!save.dive)return;audio();boot({run:JSON.parse(JSON.stringify(save.dive))});$('boss').hidden=true;resume();G.p.inv=2;banner()};
+on('stow',stow);on('cont',cont);
+menu();const back=d=>{boot(d);if(d?.run&&G&&(!save.dive||save.dive.id==G.id)){G.id=G.id||Date.now();save.dive=JSON.parse(JSON.stringify(pack()));store()}};hot?.ready?hot.ready(back):boot(hot?.data);requestAnimationFrame(frame);
 }
 </script><script>
 if('serviceWorker' in navigator){const w=navigator.serviceWorker,had=w.controller;w.register('sw.js').catch(()=>{});

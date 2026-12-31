@@ -5,20 +5,20 @@ s = (D.parent / 'index.html').read_text()
 def r(a, b):
     global s
     assert s.count(a) == 1, (a, s.count(a)); s = s.replace(a, b)
-r('content="width=device-width,initial-scale=1"', 'content="width=device-width,initial-scale=1,viewport-fit=cover"')
+r('<claude-share></claude-share>', '')
 r('<style>\n', '''<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
-<meta name="theme-color" content="#0b1d47">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Fathom">
+<script>
+// iPhone Home Screen apps can lay the page out one status bar too short, which leaves a dead strip at the bottom: measure it and stretch over it
+{const E=document.documentElement,gap=()=>{const g=navigator.standalone&&innerWidth<innerHeight?screen.height-E.clientHeight:0;E.style.setProperty('--gap',(g>0&&g<100?g:0)+'px')};gap();addEventListener('resize',gap);addEventListener('pageshow',gap)}
+</script>
 <style>
 ''')
 r('</style></head>', '''/* installed app: keep clear of the notch and home bar */
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
-#hud{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
-#kit{left:calc(12px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom))}
-.screen{padding-top:max(20px,env(safe-area-inset-top));padding-bottom:max(20px,env(safe-area-inset-bottom))}
-#title{padding:0}
+canvas#c{height:calc(100% + var(--gap,0px))}.screen,#hud,body::after,#title::after{bottom:calc(-1*var(--gap,0px))}
 #layer{top:calc(15% + env(safe-area-inset-top)*.8)}#say{top:calc(29% + env(safe-area-inset-top)*.8)!important}
 #install{grid-column:1/-1;background:#122c64;box-shadow:0 0 0 2px #234fa1;padding:6px 12px;margin:0;font-size:16px;text-align:center}
 </style></head>''')
@@ -30,7 +30,7 @@ w.addEventListener('controllerchange',()=>{if(had&&!fathom.G&&!document.getEleme
 if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone)document.getElementById('install').hidden=false;
 </script></body></html>''')
 (D / 'index.html').write_text(s)
-(D / 'manifest.webmanifest').write_text(json.dumps({'name': 'Fathom: Road to Atlantis', 'short_name': 'Fathom', 'id': './', 'start_url': './', 'scope': './', 'display': 'standalone', 'background_color': '#0b1d47', 'theme_color': '#0b1d47', 'icons': [{'src': f'icon-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png'} for n in (192, 512)]}, indent=1))
+(D / 'manifest.webmanifest').write_text(json.dumps({'name': 'Fathom: Road to Atlantis', 'short_name': 'Fathom', 'id': './', 'start_url': './', 'scope': './', 'display': 'standalone', 'background_color': '#050c24', 'theme_color': '#050c24', 'icons': [{'src': f'icon-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png'} for n in (192, 512)]}, indent=1))
 (D / '.nojekyll').write_text('')
 files = sorted(p for p in D.iterdir() if p.name not in ('sw.js', '.nojekyll', 'FONT-LICENSES.txt'))
 v = hashlib.sha256(b''.join(p.read_bytes() for p in files)).hexdigest()[:10]
