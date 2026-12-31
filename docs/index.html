@@ -408,7 +408,7 @@ const orbit=s=>s.id=='urchin'?{n:at([3,4,5,6,7],s.lv),r:96,d:at([15,17,20,25,33]
 const aura=s=>s.id=='undertow'?{r:at([74,84,96,110,128],s.lv),d:at([4,5.5,7.5,10,14],s.lv)}:s.id=='boil'?{r:160,d:19}:null;
 // ---------- foes
 function spawn(k,o={}){const p=G.p,b=EN[k]||EN.crab,m=G.t/60,R=Math.hypot(W,H)/Z/2+50,a=o.a??rnd(TAU);
- const hp=b.hp*(b.flat?1:(1+m*.27+m*m*.12)*(1+Math.max(0,m-4)**2*LATE))*(o.el?11:1);
+ const hp=b.hp*(b.flat?1:(1+m*.27+m*m*.12)*(1+Math.max(0,m-4)**2*LATE))*(o.el?b.flat?2:11:1);
  const e={k,x:p.x+Math.cos(a)*R,y:p.y+Math.sin(a)*R,hp,mx:hp,sp:b.sp*rnd(1.12,.9)*(1+Math.min(m,15)*.018),d:b.d*(1+m*.09)*(o.el?1.4:1),r:b.r*(o.el?1.9:1),x0:b.x,el:o.el,kx:0,ky:0,fl:0,sl:0,ot:0,at:rnd(2),ph:rnd(9),cd:rnd(4,2)};
  Object.assign(e,o);G.en.push(e);return e}
 function mix(){const m=G.t/60,a=['crab'];if(m>.7)a.push('minnow');if(m>1.8)a.push('jelly','crab');if(m>3.2)a.push('puffer','minnow');if(m>4.5)a.push('angler','jelly');if(m>6.5)a.push('isopod','jelly');if(m>9)a.push('isopod','puffer','angler');if(m>9)a.shift();return pickOf(a)}
