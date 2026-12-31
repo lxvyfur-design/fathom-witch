@@ -88,6 +88,10 @@ body:has(.veil:not([hidden])) #say{visibility:hidden}
 .recipes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}
 .recipes div{display:flex;align-items:center;gap:8px;background:#0f4753;border-radius:12px;padding:8px 12px;font-size:15px;line-height:1.2}
 .recipes svg{width:32px;height:32px;flex:none}
+.run{background:#0f4753;border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;align-items:start}
+.run>svg{width:64px;height:64px}.run h3{margin:0;font:800 30px/1 "Grenze Gotisch",fantasy;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.run h3 span{font:500 15px/1.2 "Alegreya Sans",sans-serif;color:var(--soft)}.run h3 b{font:800 15px/1.4 "Alegreya Sans",sans-serif;background:var(--sun);color:#3a2500;border-radius:8px;padding:0 9px}
+.run p{font-size:16px;line-height:1.3;margin-top:4px}.run .kitrow{display:flex;flex-wrap:wrap;gap:8px 6px;margin-top:8px}
 /* installed app: keep clear of the notch and home bar */
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 #hud{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
@@ -116,11 +120,12 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;o
   <div class="in"><div><h1>Fathom witch</h1>
     <p class="lead">Your spells cast themselves. You only choose where to stand. Last fifteen minutes on the sea floor.</p>
     <div class="who" id="who" role="group" aria-label="Choose a witch"></div>
-    <div class="row"><button class="go" id="start">Dive in</button><button id="openG">Grimoire</button></div>
+    <div class="row"><button class="go" id="start">Dive in</button><button id="openG">Grimoire</button><button id="openP">Past runs</button></div>
     <p class="small" id="best"></p><p id="install" hidden>To install: tap Share in Safari, then Add to Home Screen.</p></div>
   <div id="hero"></div></div>
 </main>
 <section id="grim" class="screen veil" hidden><div class="box"><h2>Grimoire</h2><p id="purse" style="text-align:center"></p><div class="list" id="ups"></div><h2 style="font-size:30px">Fusions</h2><p style="text-align:center">Raise both spells to level 5 and the fusion appears in your next choices.</p><div class="recipes" id="rec"></div><div class="row mid"><button class="go" id="closeG">Back</button></div></div></section>
+<section id="past" class="screen veil" hidden><div class="box"><h2>Past runs</h2><p id="pastN" style="text-align:center"></p><div class="list" id="runs"></div><div class="row mid"><button class="go" id="closeP">Back</button></div></div></section>
 <section id="pick" class="screen veil" hidden><div class="box"><h2 id="pickT"></h2><div class="cards" id="cards"></div><div class="row mid"><button id="reroll"></button></div></div></section>
 <section id="paused" class="screen veil" hidden><div class="box"><h2>Paused</h2><div class="recipes" id="have"></div><p style="text-align:center">Move with WASD, the arrow keys, or by dragging anywhere. Esc or P pauses.</p><div class="row mid"><button class="go" id="resume">Resume</button><button id="quit">End run</button></div></div></section>
 <section id="over" class="screen veil" hidden><div class="box"><h2 id="overT"></h2><div class="stats" id="stats"></div><div id="dmg"></div><div class="row mid"><button class="go" id="again">Dive again</button><button id="endless">Keep going</button><button id="home">Title</button></div></div></section>
@@ -129,7 +134,7 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;o
 const $=i=>document.getElementById(i),TAU=Math.PI*2,rnd=(a=1,b=0)=>b+Math.random()*(a-b),pickOf=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // ---------- saved progress (this browser only)
-const KEY='fathom-witch-1';let save={shells:0,ups:{},best:0,kills:0,who:0,mute:false};
+const KEY='fathom-witch-1';let save={shells:0,ups:{},best:0,kills:0,who:0,mute:false,runs:[]};
 try{Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 // ---------- art: every sprite is an SVG string, used in the page and rasterised for the canvas
@@ -328,15 +333,22 @@ const kit=()=>{$('kit').innerHTML=G.sp.map(s=>`<span class="chip">${icon(s.id)}<
 // ---------- screens
 const clock=t=>`${t/60|0}:${String(t%60|0).padStart(2,'0')}`;
 let sayT=0;function say(t){$('say').textContent=t;$('say').style.opacity=1;clearTimeout(sayT);sayT=setTimeout(()=>$('say').style.opacity=0,1800)}
-function show(id){for(const s of ['title','grim','pick','paused','over'])$(s).hidden=s!=id;$('hud').hidden=id=='title'||id=='grim'}
+function show(id){for(const s of ['title','grim','past','pick','paused','over'])$(s).hidden=s!=id;$('hud').hidden=['title','grim','past'].includes(id)}
 function start(){newRun();show('');$('boss').hidden=true;mode='play';kit();audio();say(calm?'Survive':'Keep moving')}
 function pause(){if(mode!='play')return;mode='paused';joy.on=false;$('have').innerHTML=[...G.sp.map(s=>[s.id,base(s.id).n,FU[s.id]?'Fusion':'Level '+s.lv]),...Object.keys(G.pa).map(k=>[k,PA[k][0],'Level '+G.pa[k]]),...G.re.map(k=>[k,RE[k][0],RE[k][1]])].map(r=>`<div>${icon(r[0])}<span><b>${r[1]}</b><br>${r[2]}</span></div>`).join('');$('paused').hidden=false;$('resume').focus()}
 function resume(){$('paused').hidden=true;mode='play'}
-function finish(win){$('say').style.opacity=0;mode='over';const got=Math.round(G.kills/12+G.t/10)+(win?150:0)-(G.paid||0);G.paid=(G.paid||0)+got;save.shells+=got;const rec=G.t>save.best;save.best=Math.max(save.best,G.t);save.kills=Math.max(save.kills,G.kills);store();
+function finish(win){$('say').style.opacity=0;mode='over';const got=Math.round(G.kills/12+G.t/10)+(win?150:0)-(G.paid||0);G.paid=(G.paid||0)+got;save.shells+=got;const rec=G.t>save.best;save.best=Math.max(save.best,G.t);save.kills=Math.max(save.kills,G.kills);logRun(win);store();
  $('overT').textContent=win?'The sea is yours':rec&&G.t>60?'Drowned, but deeper than ever':'The sea takes you';
  $('stats').innerHTML=[[clock(G.t),'survived'],[G.kills,'foes'],[G.lv,'level'],['+'+got,'shells']].map(s=>`<div><b>${s[0]}</b>${s[1]}</div>`).join('');
  const ds=Object.entries(G.dmg).sort((a,b)=>b[1]-a[1]).slice(0,7),mx=ds[0]?.[1]||1;$('dmg').innerHTML=ds.map(([k,v])=>`<div class="bar"><span>${base(k).n}</span><div><i style="width:${v/mx*100}%"></i></div><span>${v>9999?Math.round(v/1e3)+'k':Math.round(v)}</span></div>`).join('');
  $('endless').hidden=!win;$('over').hidden=false;beep(win?'level':'boom')}
+// One entry a dive, newest first. A dive carried on after winning updates its own entry.
+function logRun(win){if(!Array.isArray(save.runs))save.runs=[];const id=G.id=G.id||Date.now(),i=save.runs.findIndex(r=>r.id==id);if(i>=0)save.runs.splice(i,1);
+ save.runs.unshift({id,at:Date.now(),who:save.who,t:Math.floor(G.t),lv:G.lv,kills:G.kills,boss:G.bossN-(G.boss?1:0),won:!!(win||G.won),sp:G.sp.map(s=>[s.id,s.lv]),re:[...G.re]});save.runs.length=Math.min(save.runs.length,20)}
+function past(){const rs=(Array.isArray(save.runs)?save.runs:[]).filter(r=>r&&r.t>=0),top=Math.max(...rs.map(r=>r.t));show('past');
+ $('pastN').textContent=rs.length?'Your last 20 dives, newest first.':'No dives here yet. Your next one will be the first on the list.';
+ $('runs').innerHTML=rs.map(r=>{const w=WHO[r.who]||WHO[0],bs=BOSS.slice(0,r.boss|0).map(b=>b[0]),re=(r.re||[]).filter(k=>RE[k]).map(k=>RE[k][0]),d=new Date(+r.at);
+  return `<article class="run">${witch(w)}<div><h3>${clock(+r.t)}${r.won?'<b>Won</b>':''}${r.t==top&&rs.length>1?'<b>Longest here</b>':''}<span>${w.n} witch, ${d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}, ${d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</span></h3><p>Level ${+r.lv}, ${+r.kills} foes. ${bs.length?'Beat '+bs.join(', ')+'.':'No bosses beaten.'}</p><div class="kitrow">${(r.sp||[]).filter(s=>base(s[0])).map(s=>`<span class="chip" title="${base(s[0]).n}">${icon(s[0])}<em>${FU[s[0]]?'F':+s[1]}</em></span>`).join('')}</div>${re.length?`<p>Relics: ${re.join(', ')}</p>`:''}</div></article>`}).join('')}
 function home(){mode='title';G=null;show('title');menu()}
 function menu(){$('who').innerHTML=WHO.map((w,i)=>`<button id="w${i}" data-i="${i}" aria-pressed="${i==save.who}"><b>${w.n}</b><span>${w.d}</span></button>`).join('');$('hero').innerHTML=witch(WHO[save.who]);$('best').textContent=save.best?`Best dive ${clock(save.best)}, ${save.kills} foes. ${save.shells} shells to spend in the Grimoire.`:'Move with WASD, arrow keys, or by dragging anywhere.'}
 const cost=k=>30+(save.ups[k]||0)*45;
@@ -416,7 +428,7 @@ cv.addEventListener('pointermove',e=>{if(!joy.on||e.pointerId!=joy.id)return;let
 for(const n of ['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(e.pointerId==joy.id)joy.on=false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 const on=(i,f)=>$(i).addEventListener('click',f);
-on('start',start);on('again',start);on('home',home);on('pause',pause);on('resume',resume);on('quit',()=>{$('paused').hidden=true;finish(false)});on('openG',grimoire);on('closeG',home);
+on('start',start);on('again',start);on('home',home);on('pause',pause);on('resume',resume);on('quit',()=>{$('paused').hidden=true;finish(false)});on('openG',grimoire);on('closeG',home);on('openP',past);on('closeP',home);
 on('endless',()=>{$('over').hidden=true;mode='play';G.p.inv=2});
 on('mute',()=>{save.mute=!save.mute;store();muteI();$('mute').blur()});
 on('reroll',()=>{if(mode=='pick'&&G.rr>0){G.rr--;opts=options();draw3()}});
@@ -427,7 +439,7 @@ addEventListener('resize',size);size();muteI();save.who=clamp(save.who|0,0,2);
 self.fathom={get G(){return G},get mode(){return mode},get opts(){return opts},step,choose,start,joy,render}; // for testing from the console
 // a new version of the page reloads it: carry the run across, paused
 const hot=self.claude?.hot,boot=d=>{const r=d&&d.run;if(!r){menu();return}newRun();Object.assign(G,r);show('');kit();mode='play';pause()};
-hot?.snapshot?.(()=>G&&mode!='over'?{run:{p:G.p,t:G.t,lv:G.lv,xp:G.xp,kills:G.kills,sp:G.sp,pa:G.pa,re:G.re,dmg:G.dmg,rr:G.rr,bossN:G.boss?G.bossN-1:G.bossN,won:G.won,queue:mode=='pick'?[kind,...G.queue]:G.queue}}:{});
+hot?.snapshot?.(()=>G&&mode!='over'?{run:{p:G.p,t:G.t,lv:G.lv,xp:G.xp,kills:G.kills,sp:G.sp,pa:G.pa,re:G.re,dmg:G.dmg,rr:G.rr,bossN:G.boss?G.bossN-1:G.bossN,won:G.won,id:G.id,paid:G.paid,queue:mode=='pick'?[kind,...G.queue]:G.queue}}:{});
 menu();hot?.ready?hot.ready(boot):boot(hot?.data);requestAnimationFrame(frame);
 }
 </script><script>
